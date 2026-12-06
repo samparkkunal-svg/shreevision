@@ -12,10 +12,9 @@ history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}}catch(e){}})();
 </script>
 
 <script>
-/* Google Analytics 4 – put your Measurement ID below (GA4 > Admin > Data streams > Measurement ID) */
-var GA_ID='G-XXXXXXXXXX';
-(function(){if(!/^G-[A-Z0-9]{6,}$/.test(GA_ID)||GA_ID==='G-XXXXXXXXXX')return;
-window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+/* Google Analytics 4 – Measurement ID */
+var GA_ID='G-1QQ59C085Z';
+(function(){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
 gtag('js',new Date());
 /* page_location = original URL, so utm_* / gclid are credited to the campaign */
 gtag('config',GA_ID,{page_location:window._ou||location.href,send_page_view:true});
@@ -669,7 +668,7 @@ async function stockHit(o){if(o.test)return;try{const L=o.items||[];
  if(sb){await sb.rpc('apply_order_stock',{oid:String(o.id)});if(L.some(i=>i.vid))try{await sb.rpc('apply_variant_stock',{oid:String(o.id)})}catch{}}
  else for(const it of L){const p=P.find(x=>x.id==(it.pid||it.id));if(p)await DB.put('product',p)}}catch{}}
 const lowBar=()=>{const l=P.filter(p=>+p.qty>0&&+p.qty<=2),z=P.filter(p=>p.stock===false);if(!l.length&&!z.length)return '';return `<div style="background:#fff3cd;border:1px solid #f59e0b;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px">⚠️ ${l.length?`<b>Low stock (${l.length}):</b> ${l.slice(0,8).map(p=>esc(p.name)+' ('+p.qty+')').join(' · ')}${l.length>8?' …':''}`:''}${l.length&&z.length?'<br>':''}${z.length?`<b>Out of stock (${z.length}):</b> ${z.slice(0,8).map(p=>esc(p.name)).join(' · ')}${z.length>8?' …':''}`:''}</div>`};
-async function saveOrd(o){for(let i=0;i<6;i++){const r=await DB.put('order',o,true);if(!(r&&r.dup)){if(r&&r.error)return null;stockHit(o);try{if(window.gtag&&!o.test)gtag('event','purchase',{transaction_id:o.id,value:+o.total||0,currency:'INR',items:(o.items||[]).map(i=>({item_name:i.name,quantity:+i.qty||1,price:+i.price||0}))})}catch(e){}return o}o.id=await nextOrdId(+o.id.slice(-5))}toast('Could not save the order – please try again');return null}
+async function saveOrd(o){for(let i=0;i<6;i++){const r=await DB.put('order',o,true);if(!(r&&r.dup)){if(r&&r.error)return null;stockHit(o);try{if(window.gtag&&!o.test)gtag('event','purchase',{transaction_id:o.id,value:+o.total||0,currency:'INR',items:(o.items||[]).map(x=>({item_name:x.name,quantity:+x.qty||1,price:+x.price||0}))})}catch(e){}return o}o.id=await nextOrdId(+o.id.slice(-5))}toast('Could not save the order – please try again');return null}
 const PAYOPT=[['online','💳 Pay Online – UPI / Credit Card / Debit Card / Net Banking'],['upi','📲 Pay by UPI app (GPay, PhonePe, Paytm)'],['cod','💵 Cash on Delivery'],['wa','💬 WhatsApp Order (pay later)']];
 const loadRzp=()=>window.Razorpay?Promise.resolve():loadScr('https://checkout.razorpay.com/v1/checkout.js');
 const ordMsg=o=>`*New Order ${o.id} – Shree Vision*\n\n${o.items.map((i,k)=>`${k+1}. ${i.name}\n   Qty ${i.qty} × ${rs(i.price)} = ${rs(i.qty*i.price)}`).join('\n')}\n\n*Total: ${rs(o.total)}*\nPayment: ${o.pay} – ${o.payStatus}${o.payId?'\nPayment ID / UTR: '+o.payId:''}\n\nName: ${o.name}\nMobile: ${o.mobile}\nAddress: ${o.address}`;
